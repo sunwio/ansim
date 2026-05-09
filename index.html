@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>안심송금 — 고령층 보호형 포용금융 앱</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F2F4F6;
+      --card: #FFFFFF;
+      --primary: #0064FF;
+      --primary-light: #EBF2FF;
+      --safe: #00C073;
+      --safe-light: #E6FAF2;
+      --warn: #FF6B00;
+      --warn-light: #FFF3EA;
+      --danger: #FF3B30;
+      --danger-light: #FFECEB;
+      --text-main: #191F28;
+      --text-sub: #6B7684;
+      --text-hint: #ADB5BD;
+      --shadow: 0 2px 16px rgba(0,0,0,0.08);
+      --shadow-sm: 0 1px 8px rgba(0,0,0,0.05);
+      --shadow-card: 0 4px 24px rgba(0,0,0,0.07);
+      --radius: 22px;
+      --radius-sm: 16px;
+      --radius-xs: 10px;
+    }
+
+    html { font-family: 'Noto Sans KR', sans-serif; background: #E8EBF0; min-height: 100vh; }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 60px;
+      min-height: 100vh;
+      background: #E8EBF0;
+    }
+
+    /* ──── TOP HEADER ──── */
+    .site-header {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 24px;
+    }
+    .logo {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-dot { color: var(--primary); }
+    .header-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 20px;
+    }
+
+    /* ──── LAYOUT ──── */
+    .layout {
+      display: flex;
+      gap: 28px;
+      width: 100%;
+      max-width: 900px;
+      align-items: flex-start;
+    }
+
+    /* ──── PHONE FRAME ──── */
+    .phone-wrap { flex-shrink: 0; }
+    .screen-label {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: white;
+      border-radius: 20px;
+      padding: 5px 14px;
+      display: inline-block;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .phone-frame {
+      width: 320px;
+      background: #111;
+      border-radius: 44px;
+      padding: 12px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(255,255,255,0.08);
+    }
+    .phone-notch {
+      width: 100px;
+      height: 28px;
+      background: #111;
+      border-radius: 0 0 18px 18px;
+      margin: 0 auto 0;
+      position: relative;
+      z-index: 10;
+    }
+    .phone-screen {
+      background: var(--bg);
+      border-radius: 34px;
+      overflow: hidden;
+      height: 640px;
+      position: relative;
+    }
+
+    /* ──── SCREENS ──── */
+    .screen {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      background: var(--bg);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      scrollbar-width: none;
+    }
+    .screen::-webkit-scrollbar { display: none; }
+    .screen.hidden { opacity: 0; pointer-events: none; transform: translateX(20px); }
+
+    /* ──── COMMON ──── */
+    .status-bar {
+      padding: 12px 20px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .screen-inner { padding: 0 16px 28px; }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px 4px;
+    }
+    .back-btn {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: white;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.15s;
+    }
+    .back-btn:active { transform: scale(0.93); }
+    .header-title { font-size: 15px; font-weight: 700; color: var(--text-main); }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+    .card-sm {
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 10px;
+    }
+
+    /* ──── BUTTONS ──── */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius);
+      padding: 17px;
+      font-size: 17px;
+      font-weight: 700;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s;
+      margin-bottom: 10px;
+      display: block;
+    }
+    .btn:active { transform: scale(0.97); opacity: 0.9; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 20px rgba(0,100,255,0.28); }
+    .btn-safe    { background: var(--safe);    color: #fff; box-shadow: 0 4px 20px rgba(0,192,115,0.28); }
+    .btn-warn    { background: var(--warn);    color: #fff; box-shadow: 0 4px 20px rgba(255,107,0,0.25); }
+    .btn-danger  { background: var(--danger);  color: #fff; box-shadow: 0 4px 20px rgba(255,59,48,0.25); }
+    .btn-ghost   { background: white;          color: var(--text-main); box-shadow: var(--shadow-sm); }
+
+    .voice-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    /* ──── BALANCE CARD ──── */
+    .balance-card {
+      background: linear-gradient(135deg, #0064FF 0%, #0040CC 100%);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 30px rgba(0,100,255,0.25);
+    }
+    .balance-label { font-size: 13px; color: rgba(255,255,255,0.75); margin-bottom: 4px; font-weight: 500; }
+    .balance-amount { font-size: 32px; font-weight: 900; color: #fff; letter-spacing: -1px; }
+    .balance-unit { font-size: 16px; font-weight: 500; color: rgba(255,255,255,0.85); margin-left: 3px; }
+
+    /* ──── PROTECT BANNER ──── */
+    .protect-banner {
+      background: var(--safe-light);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .protect-text { font-size: 13px; color: #007A4A; font-weight: 700; line-height: 1.4; }
+
+    /* ──── FAMILY GRID ──── */
+    .family-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .family-card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 16px 12px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+      border: 2.5px solid transparent;
+    }
+    .family-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.1); }
+    .family-card:active, .family-card.selected { border-color: var(--primary); box-shadow: 0 4px 20px rgba(0,100,255,0.15); transform: scale(0.97); }
+    .avatar {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .family-name { font-size: 15px; font-weight: 700; color: var(--text-main); }
+    .family-rel  { font-size: 12px; color: var(--text-sub); font-weight: 500; }
+    .family-last { font-size: 11px; color: var(--text-hint); }
+
+    /* ──── AMOUNT ──── */
+    .amount-display { text-align: center; padding: 16px 0 8px; }
+    .amount-big { font-size: 40px; font-weight: 900; color: var(--text-main); letter-spacing: -2px; }
+    .amount-won { font-size: 20px; font-weight: 700; color: var(--text-sub); margin-left: 4px; }
+
+    .quick-amounts { display: flex; gap: 7px; margin-bottom: 14px; flex-wrap: wrap; }
+    .quick-amt {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      border-radius: 20px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .quick-amt:active { transform: scale(0.94); }
+
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin: 8px 0 14px;
+    }
+    .numpad-btn {
+      background: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 17px;
+      font-size: 22px;
+      font-weight: 700;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s, background 0.1s;
+      color: var(--text-main);
+    }
+    .numpad-btn:active { transform: scale(0.92); background: #EBF2FF; }
+
+    /* ──── CONFIRM ──── */
+    .confirm-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 0;
+      border-bottom: 1px solid #F2F4F6;
+    }
+    .confirm-row:last-child { border: none; }
+    .confirm-label { font-size: 14px; color: var(--text-sub); font-weight: 500; }
+    .confirm-value { font-size: 15px; color: var(--text-main); font-weight: 700; }
+
+    /* ──── BADGES ──── */
+    .badge { display: inline-block; border-radius: 20px; padding: 4px 10px; font-size: 11px; font-weight: 700; }
+    .badge-safe   { background: var(--safe-light);   color: var(--safe); }
+    .badge-warn   { background: var(--warn-light);   color: var(--warn); }
+    .badge-danger { background: var(--danger-light); color: var(--danger); }
+    .badge-primary{ background: var(--primary-light);color: var(--primary); }
+
+    /* ──── WARN / DANGER CARDS ──── */
+    .warn-card {
+      background: var(--warn-light);
+      border: 2px solid var(--warn);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .warn-title { font-size: 16px; font-weight: 900; color: var(--warn); margin-bottom: 5px; }
+    .warn-text  { font-size: 13px; color: #7A4000; line-height: 1.6; }
+
+    .danger-card {
+      background: var(--danger-light);
+      border: 2px solid var(--danger);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .danger-title { font-size: 17px; font-weight: 900; color: var(--danger); margin-bottom: 5px; }
+    .danger-text  { font-size: 13px; color: #7A1515; line-height: 1.6; }
+
+    /* ──── RISK METER ──── */
+    .risk-meter { background: #F2F4F6; border-radius: 10px; height: 10px; margin: 10px 0 4px; overflow: hidden; }
+    .risk-fill  { height: 100%; border-radius: 10px; transition: width 0.6s ease; }
+
+    /* ──── COUNTDOWN ──── */
+    .countdown {
+      font-size: 52px;
+      font-weight: 900;
+      color: var(--danger);
+      text-align: center;
+      margin: 8px 0;
+      animation: pulse 1s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.55} }
+
+    /* ──── SUCCESS ──── */
+    .success-icon {
+      width: 72px; height: 72px;
+      background: var(--safe-light);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 14px;
+      font-size: 34px;
+      animation: popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275) both;
+    }
+    @keyframes popIn { from{transform:scale(0.4);opacity:0} to{transform:scale(1);opacity:1} }
+
+    /* ──── SETTINGS ──── */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid #F2F4F6;
+    }
+    .setting-row:last-child { border: none; }
+    .setting-label { font-size: 15px; font-weight: 700; color: var(--text-main); }
+    .setting-sub   { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+
+    .toggle {
+      width: 48px; height: 26px;
+      border-radius: 13px;
+      background: var(--safe);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+    .toggle::after {
+      content: '';
+      width: 20px; height: 20px;
+      background: white;
+      border-radius: 50%;
+      position: absolute;
+      top: 3px; right: 3px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: right 0.2s, left 0.2s;
+    }
+    .toggle.off { background: #CDD1D5; }
+    .toggle.off::after { right: auto; left: 3px; }
+
+    /* ──── NAV BAR ──── */
+    .nav-bar {
+      background: white;
+      border-top: 1px solid #E8ECF0;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 16px;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-hint);
+      cursor: pointer;
+      padding: 0 12px;
+      transition: color 0.15s;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-icon { font-size: 22px; }
+
+    /* ──── ONBOARDING ──── */
+    .onboarding-hero {
+      background: linear-gradient(160deg, #EBF2FF 0%, #F2F4F6 60%);
+      padding: 30px 20px 20px;
+      text-align: center;
+    }
+    .hero-emoji { font-size: 64px; margin-bottom: 12px; display: block; }
+    .hero-title { font-size: 24px; font-weight: 900; color: var(--text-main); line-height: 1.3; margin-bottom: 8px; }
+    .hero-sub   { font-size: 14px; color: var(--text-sub); line-height: 1.6; }
+
+    .step-dots { display: flex; justify-content: center; gap: 6px; margin: 10px 0 16px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #CDD1D5; transition: all 0.3s; }
+    .dot.active { background: var(--primary); width: 20px; border-radius: 4px; }
+
+    /* ──── RIGHT PANEL ──── */
+    .right-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+
+    .panel-card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+    .panel-title { font-size: 16px; font-weight: 900; color: var(--text-main); margin-bottom: 14px; }
+
+    /* ──── SCREEN TABS ──── */
+    .tab-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tab-btn {
+      padding: 9px 14px;
+      border-radius: 20px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #F2F4F6;
+      color: var(--text-sub);
+    }
+    .tab-btn:hover { background: #E0E5EA; }
+    .tab-btn.active { background: var(--primary); color: white; box-shadow: 0 3px 10px rgba(0,100,255,0.25); }
+
+    /* ──── FLOW STEPS ──── */
+    .flow-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #F2F4F6;
+    }
+    .flow-step:last-child { border: none; }
+    .flow-num {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* ──── AI RISK LEVELS ──── */
+    .risk-level { border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 8px; }
+    .risk-level:last-child { margin-bottom: 0; }
+    .risk-name  { font-size: 13px; font-weight: 900; margin-bottom: 4px; }
+    .risk-desc  { font-size: 12px; line-height: 1.5; }
+
+    /* ──── STYLE COLORS ──── */
+    .color-dot { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; }
+    .color-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .color-info { font-size: 13px; }
+    .color-name { font-weight: 700; color: var(--text-main); }
+    .color-desc { color: var(--text-sub); }
+
+    /* ──── RESPONSIVE ──── */
+    @media (max-width: 720px) {
+      .layout { flex-direction: column; align-items: center; }
+      .right-panel { width: 100%; max-width: 500px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="site-header">
+    <div class="logo">🛡️ 안심송금<span class="logo-dot">.</span></div>
+    <div class="header-badge">고령층 보호형 포용금융 앱 · 프로토타입</div>
+  </div>
+
+  <div class="layout">
+
+    <!-- ════════════════════════════════
+         PHONE
+    ════════════════════════════════ -->
+    <div class="phone-wrap">
+      <div style="text-align:center; margin-bottom:10px;">
+        <span class="screen-label" id="screen-label">홈 화면</span>
+      </div>
+
+      <div class="phone-frame">
+        <div class="phone-screen">
+
+          <!-- ── S1: HOME ── -->
+          <div class="screen" id="s-home">
+            <div class="status-bar"><span>9:41</span><span>🔋 ●●●</span></div>
+            <div style="padding:0 16px;">
+              <button class="voice-btn">🔊 읽어드리기</button>
+
+              <div class="balance-card">
+                <div class="balance-label">내 잔액</div>
+                <div style="display:flex;align-items:baseline;gap:4px;">
+                  <div class="balance-amount">3,241,500</div>
+                  <div class="balance-unit">원</div>
+                </div>
+                <div style="margin-top:10px;">
+                  <span class="badge badge-safe">✓ AI 안심 보호 켜짐</span>
+                </div>
+              </div>
+
+              <div class="protect-banner">
+                <span style="font-size:20px;">🛡️</span>
+                <div class="protect-text">AI 안심 보호가 항상 지켜보고 있어요<br><span style="font-weight:500;color:#007A4A;">오늘도 안전하게 사용하세요</span></div>
+              </div>
+
+              <div style="font-size:17px;font-weight:900;color:var(--text-main);margin-bottom:12px;">자주 보내는 가족</div>
+
+              <div class="family-grid">
+                <div class="family-card" onclick="goAmount('아들 민수','👨','#EBF2FF','3일 전 5만원')">
+                  <div class="avatar" style="background:#EBF2FF;">👨</div>
+                  <div class="family-name">아들 민수</div>
+                  <div class="family-rel">아들</div>
+                  <div class="family-last">3일 전 5만원</div>
+                </div>
+                <div class="family-card" onclick="goAmount('딸 지영','👩','#E6FAF2','1주 전 10만원')">
+                  <div class="avatar" style="background:#E6FAF2;">👩</div>
+                  <div class="family-name">딸 지영</div>
+                  <div class="family-rel">딸</div>
+                  <div class="family-last">1주 전 10만원</div>
+                </div>
+                <div class="family-card" onclick="goAmount('여보','👵','#FFF8EB','어제 3만원')">
+                  <div class="avatar" style="background:#FFF8EB;">👵</div>
+                  <div class="family-name">여보</div>
+                  <div class="family-rel">배우자</div>
+                  <div class="family-last">어제 3만원</div>
+                </div>
+                <div class="family-card" onclick="goAmount('손녀 민서','🧒','#FFF0F5','2주 전 2만원')">
+                  <div class="avatar" style="background:#FFF0F5;">🧒</div>
+                  <div class="family-name">손녀 민서</div>
+                  <div class="family-rel">손녀</div>
+                  <div class="family-last">2주 전 2만원</div>
+                </div>
+              </div>
+
+              <button class="btn btn-ghost" onclick="show('s-help')" style="margin-top:2px;">🆘 도움이 필요해요</button>
+            </div>
+
+            <div class="nav-bar">
+              <div class="nav-item active" onclick="show('s-home')"><span class="nav-icon">🏠</span>홈</div>
+              <div class="nav-item" onclick="show('s-settings')"><span class="nav-icon">⚙️</span>설정</div>
+              <div class="nav-item" onclick="show('s-help')"><span class="nav-icon">❓</span>도움말</div>
+            </div>
+          </div>
+
+          <!-- ── S2: ONBOARDING ── -->
+          <div class="screen hidden" id="s-onboard">
+            <div class="onboarding-hero">
+              <span class="hero-emoji">🛡️</span>
+              <div class="hero-title">안심하고<br>돈을 보내세요</div>
+              <div class="hero-sub">가족에게 쉽게, 안전하게<br>AI가 항상 지켜드려요</div>
+            </div>
+            <div class="step-dots">
+              <div class="dot active"></div>
+              <div class="dot"></div>
+              <div class="dot"></div>
+            </div>
+            <div style="padding:0 16px;">
+              <div class="card">
+                <div style="display:flex;flex-direction:column;gap:14px;">
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <span style="font-size:28px;">👨‍👩‍👧</span>
+                    <div>
+                      <div style="font-size:15px;font-weight:900;color:var(--text-main);">가족 원터치 송금</div>
+                      <div style="font-size:12px;color:var(--text-sub);line-height:1.5;">자주 보내는 가족만 큰 카드로 표시해요</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <span style="font-size:28px;">🤖</span>
+                    <div>
+                      <div style="font-size:15px;font-weight:900;color:var(--text-main);">AI 안심 보호</div>
+                      <div style="font-size:12px;color:var(--text-sub);line-height:1.5;">사기 의심 상황을 AI가 자동으로 감지해요</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <span style="font-size:28px;">👆</span>
+                    <div>
+                      <div style="font-size:15px;font-weight:900;color:var(--text-main);">지문으로 간편 승인</div>
+                      <div style="font-size:12px;color:var(--text-sub);line-height:1.5;">복잡한 비밀번호 없이 지문 하나로 끝</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="show('s-home')">시작할게요</button>
+            </div>
+          </div>
+
+          <!-- ── S3: AMOUNT ── -->
+          <div class="screen hidden" id="s-amount">
+            <div class="status-bar"><span>9:42</span><span>🔋 ●●●</span></div>
+            <div class="header">
+              <button class="back-btn" onclick="show('s-home')">←</button>
+              <span class="header-title">송금할 금액</span>
+              <div style="width:38px;"></div>
+            </div>
+            <div style="padding:0 16px;">
+              <button class="voice-btn">🔊 읽어드리기</button>
+
+              <div class="card" style="display:flex;align-items:center;gap:14px;">
+                <div class="avatar" id="sel-avatar" style="background:#EBF2FF;width:52px;height:52px;">👨</div>
+                <div>
+                  <div style="font-size:13px;color:var(--text-sub);font-weight:500;">보낼 가족</div>
+                  <div style="font-size:18px;font-weight:900;color:var(--text-main);" id="sel-name">아들 민수</div>
+                  <div style="font-size:12px;color:var(--text-hint);" id="sel-last">최근: 3일 전 50,000원</div>
+                </div>
+              </div>
+
+              <div class="amount-display">
+                <span class="amount-big" id="amount-display">0</span>
+                <span class="amount-won">원</span>
+              </div>
+
+              <div class="quick-amounts">
+                <button class="quick-amt" onclick="addAmt(10000)">+1만원</button>
+                <button class="quick-amt" onclick="addAmt(30000)">+3만원</button>
+                <button class="quick-amt" onclick="addAmt(50000)">+5만원</button>
+                <button class="quick-amt" onclick="addAmt(100000)">+10만원</button>
+              </div>
+
+              <div class="numpad">
+                <button class="numpad-btn" onclick="digit('1')">1</button>
+                <button class="numpad-btn" onclick="digit('2')">2</button>
+                <button class="numpad-btn" onclick="digit('3')">3</button>
+                <button class="numpad-btn" onclick="digit('4')">4</button>
+                <button class="numpad-btn" onclick="digit('5')">5</button>
+                <button class="numpad-btn" onclick="digit('6')">6</button>
+                <button class="numpad-btn" onclick="digit('7')">7</button>
+                <button class="numpad-btn" onclick="digit('8')">8</button>
+                <button class="numpad-btn" onclick="digit('9')">9</button>
+                <button class="numpad-btn" onclick="delDigit()" style="font-size:15px;color:var(--text-sub);">지우기</button>
+                <button class="numpad-btn" onclick="digit('0')">0</button>
+                <button class="numpad-btn" onclick="digit('00')">00</button>
+              </div>
+
+              <button class="btn btn-primary" onclick="goConfirm()">다음 단계로</button>
+            </div>
+          </div>
+
+          <!-- ── S4: CONFIRM ── -->
+          <div class="screen hidden" id="s-confirm">
+            <div class="status-bar"><span>9:43</span><span>🔋 ●●●</span></div>
+            <div class="header">
+              <button class="back-btn" onclick="show('s-amount')">←</button>
+              <span class="header-title">한 번 더 확인해요</span>
+              <div style="width:38px;"></div>
+            </div>
+            <div style="padding:0 16px;">
+              <button class="voice-btn">🔊 읽어드리기</button>
+
+              <div class="card">
+                <div style="text-align:center;padding:10px 0 14px;">
+                  <div class="avatar" id="confirm-avatar" style="background:#EBF2FF;width:64px;height:64px;font-size:28px;margin:0 auto 10px;">👨</div>
+                  <div style="font-size:14px;color:var(--text-sub);font-weight:500;" id="confirm-to-label">아드님께 보낼 금액</div>
+                  <div style="font-size:34px;font-weight:900;color:var(--primary);margin-top:4px;" id="confirm-amount-big">50,000<span style="font-size:18px;font-weight:700;">원</span></div>
+                </div>
+                <div class="confirm-row">
+                  <span class="confirm-label">받는 분</span>
+                  <span class="confirm-value" id="confirm-name-val">아들 민수</span>
+                </div>
+                <div class="confirm-row">
+                  <span class="confirm-label">보내는 금액</span>
+                  <span class="confirm-value" id="confirm-amt-val">50,000원</span>
+                </div>
+                <div class="confirm-row">
+                  <span class="confirm-label">내 통장</span>
+                  <span class="confirm-value">농협 ****1234</span>
+                </div>
+                <div class="confirm-row">
+                  <span class="confirm-label">AI 안심 점검</span>
+                  <span class="badge badge-safe" id="ai-badge">✓ 안전해요</span>
+                </div>
+              </div>
+
+              <div class="warn-card" id="mild-warn" style="display:none;">
+                <div class="warn-title">⚠️ 잠깐만요</div>
+                <div class="warn-text">평소보다 조금 큰 금액이에요.<br>정말 보내시는 게 맞나요?</div>
+              </div>
+
+              <button class="btn btn-safe" onclick="doSend()">👆 지문으로 보내기</button>
+              <button class="btn btn-ghost" onclick="show('s-home')" style="margin-top:0;">취소할게요</button>
+            </div>
+          </div>
+
+          <!-- ── S5: AI HIGH WARNING ── -->
+          <div class="screen hidden" id="s-ai-warn">
+            <div class="status-bar"><span>9:44</span><span>🔋 ●●●</span></div>
+            <div style="padding:10px 16px 0;">
+              <button class="voice-btn">🔊 읽어드리기</button>
+
+              <div class="danger-card">
+                <div class="danger-title">🚨 잠깐! 위험 신호가 감지됐어요</div>
+                <div class="danger-text">AI가 이 송금에서 이상한 점을 발견했어요.<br>보이스피싱일 수 있으니 잠시 멈춰주세요.</div>
+              </div>
+
+              <div class="card">
+                <div style="font-size:14px;font-weight:700;color:var(--text-main);margin-bottom:10px;">감지된 위험 신호</div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <div style="display:flex;align-items:center;gap:8px;font-size:13px;">
+                    <span style="color:var(--danger);font-size:16px;">●</span>
+                    <span style="color:var(--text-sub);">한 번도 보낸 적 없는 계좌번호예요</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;font-size:13px;">
+                    <span style="color:var(--danger);font-size:16px;">●</span>
+                    <span style="color:var(--text-sub);">평소보다 5배 이상 큰 금액이에요</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;font-size:13px;">
+                    <span style="color:var(--warn);font-size:16px;">●</span>
+                    <span style="color:var(--text-sub);">밤 11시 이후 이체 시도예요</span>
+                  </div>
+                </div>
+                <div style="margin-top:12px;">
+                  <div style="font-size:12px;color:var(--text-sub);margin-bottom:4px;font-weight:500;">위험 수준</div>
+                  <div class="risk-meter"><div class="risk-fill" style="width:85%;background:var(--danger);"></div></div>
+                  <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-hint);"><span>낮음</span><span>높음</span></div>
+                </div>
+              </div>
+
+              <div class="countdown" id="warn-countdown">10</div>
+              <div style="text-align:center;font-size:13px;color:var(--text-sub);margin-bottom:14px;">초 후 보호자에게 알림을 보냅니다</div>
+
+              <button class="btn btn-danger" onclick="goGuardian()">📱 보호자에게 도움 요청하기</button>
+              <button class="btn btn-ghost" onclick="show('s-home')" style="margin-top:0;">송금 취소하고 돌아가기</button>
+            </div>
+          </div>
+
+          <!-- ── S6: GUARDIAN ── -->
+          <div class="screen hidden" id="s-guardian">
+            <div class="status-bar"><span>9:45</span><span>🔋 ●●●</span></div>
+            <div style="padding:16px 16px 0;">
+              <button class="voice-btn">🔊 읽어드리기</button>
+              <div style="text-align:center;padding:14px 0 10px;">
+                <div style="font-size:54px;margin-bottom:10px;">📱</div>
+                <div style="font-size:22px;font-weight:900;color:var(--text-main);margin-bottom:8px;">아드님께 알렸어요</div>
+                <div style="font-size:14px;color:var(--text-sub);line-height:1.6;">아드님이 확인 후 연락드릴 거예요.<br>그때까지 송금을 잠시 멈춰드렸어요.</div>
+              </div>
+              <div class="card">
+                <div style="font-size:14px;font-weight:700;color:var(--text-main);margin-bottom:10px;">보호자에게 보낸 알림</div>
+                <div style="background:#F8F9FB;border-radius:12px;padding:14px;font-size:13px;color:var(--text-sub);line-height:1.7;">
+                  📌 어머니께서 300,000원을 처음 보내는 계좌로 이체하려 했어요. AI가 위험 신호를 감지해 보류했습니다. 확인해 주세요.
+                </div>
+              </div>
+              <div class="card-sm" style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:22px;">⏱️</span>
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:var(--text-main);">보호자 응답 대기 중</div>
+                  <div style="font-size:12px;color:var(--text-sub);">보통 5분 이내에 확인해요</div>
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="show('s-home')" style="margin-top:10px;">홈으로 돌아가기</button>
+              <button class="btn btn-ghost" onclick="show('s-help')" style="margin-top:0;">고객센터 연결하기</button>
+            </div>
+          </div>
+
+          <!-- ── S7: SUCCESS ── -->
+          <div class="screen hidden" id="s-success">
+            <div class="status-bar"><span>9:44</span><span>🔋 ●●●</span></div>
+            <div style="padding:16px 16px 0;">
+              <button class="voice-btn">🔊 읽어드리기</button>
+              <div style="text-align:center;padding:14px 0;">
+                <div class="success-icon" id="success-icon">✅</div>
+                <div style="font-size:24px;font-weight:900;color:var(--text-main);margin-bottom:8px;">안전하게 보냈어요!</div>
+                <div style="font-size:15px;color:var(--text-sub);" id="success-sub-text">아드님께 잘 전달됐어요</div>
+              </div>
+              <div class="card" style="text-align:center;">
+                <div style="font-size:13px;color:var(--text-sub);margin-bottom:4px;">보낸 금액</div>
+                <div style="font-size:36px;font-weight:900;color:var(--primary);" id="success-amount">50,000<span style="font-size:18px;">원</span></div>
+                <div style="font-size:13px;color:var(--text-hint);margin-top:6px;" id="success-to-name">아들 민수 님께</div>
+                <div style="height:1px;background:#F2F4F6;margin:14px 0;"></div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;">
+                  <span style="color:var(--text-sub);">남은 잔액</span>
+                  <span style="font-weight:700;color:var(--text-main);" id="remain-bal">3,191,500원</span>
+                </div>
+              </div>
+              <div class="protect-banner" style="margin-top:4px;">
+                <span style="font-size:18px;">🛡️</span>
+                <div class="protect-text">AI가 이 송금을 안전하다고 확인했어요</div>
+              </div>
+              <button class="btn btn-primary" onclick="show('s-home')" style="margin-top:4px;">홈으로 돌아가기</button>
+            </div>
+          </div>
+
+          <!-- ── S8: HELP ── -->
+          <div class="screen hidden" id="s-help">
+            <div class="status-bar"><span>9:41</span><span>🔋 ●●●</span></div>
+            <div class="header">
+              <button class="back-btn" onclick="show('s-home')">←</button>
+              <span class="header-title">도움이 필요하세요?</span>
+              <div style="width:38px;"></div>
+            </div>
+            <div style="padding:0 16px;">
+              <button class="voice-btn">🔊 읽어드리기</button>
+
+              <div class="card" style="text-align:center;padding:22px 18px;">
+                <div style="font-size:40px;margin-bottom:10px;">📞</div>
+                <div style="font-size:17px;font-weight:900;color:var(--text-main);margin-bottom:4px;">전화 상담 연결</div>
+                <div style="font-size:13px;color:var(--text-sub);margin-bottom:14px;">지금 바로 연결해드려요 (무료)</div>
+                <button class="btn btn-primary" style="margin:0;">지금 전화하기 ☎️</button>
+              </div>
+
+              <div class="card">
+                <div style="font-size:15px;font-weight:900;color:var(--text-main);margin-bottom:12px;">자주 묻는 질문</div>
+                <div class="setting-row" style="cursor:pointer;">
+                  <div>
+                    <div class="setting-label">송금을 잘못 했어요</div>
+                    <div class="setting-sub">취소 방법을 알려드려요</div>
+                  </div>
+                  <span style="color:var(--text-hint);">›</span>
+                </div>
+                <div class="setting-row" style="cursor:pointer;">
+                  <div>
+                    <div class="setting-label">모르는 번호가 전화왔어요</div>
+                    <div class="setting-sub">보이스피싱 대처 방법</div>
+                  </div>
+                  <span style="color:var(--text-hint);">›</span>
+                </div>
+                <div class="setting-row" style="cursor:pointer;">
+                  <div>
+                    <div class="setting-label">가족에게 알리고 싶어요</div>
+                    <div class="setting-sub">긴급 보호자 알림 보내기</div>
+                  </div>
+                  <span style="color:var(--text-hint);">›</span>
+                </div>
+              </div>
+
+              <button class="btn btn-warn" onclick="show('s-guardian')">🚨 긴급! 보호자에게 알리기</button>
+            </div>
+          </div>
+
+          <!-- ── S9: SETTINGS ── -->
+          <div class="screen hidden" id="s-settings">
+            <div class="status-bar"><span>9:41</span><span>🔋 ●●●</span></div>
+            <div class="header">
+              <button class="back-btn" onclick="show('s-home')">←</button>
+              <span class="header-title">설정</span>
+              <div style="width:38px;"></div>
+            </div>
+            <div style="padding:0 16px;">
+
+              <div class="card-sm" style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+                <div class="avatar" style="background:#EBF2FF;width:48px;height:48px;font-size:22px;">👴</div>
+                <div>
+                  <div style="font-size:16px;font-weight:900;">김영철 님</div>
+                  <div style="font-size:12px;color:var(--text-sub);">안심 보호 회원</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div style="font-size:13px;font-weight:700;color:var(--text-sub);margin-bottom:8px;">화면 설정</div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">큰 글씨 모드</div>
+                    <div class="setting-sub">텍스트를 더 크게 표시해요</div>
+                  </div>
+                  <div class="toggle" onclick="this.classList.toggle('off')"></div>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">고대비 모드</div>
+                    <div class="setting-sub">색상 대비를 높여요</div>
+                  </div>
+                  <div class="toggle off" onclick="this.classList.toggle('off')"></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div style="font-size:13px;font-weight:700;color:var(--text-sub);margin-bottom:8px;">음성 안내</div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">음성 안내 켜기</div>
+                    <div class="setting-sub">화면을 소리로 읽어드려요</div>
+                  </div>
+                  <div class="toggle" onclick="this.classList.toggle('off')"></div>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">안내 속도</div>
+                    <div class="setting-sub">현재: 보통 속도</div>
+                  </div>
+                  <span style="color:var(--text-hint);">›</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div style="font-size:13px;font-weight:700;color:var(--text-sub);margin-bottom:8px;">보호자 관리</div>
+                <div class="setting-row" style="cursor:pointer;">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="avatar" style="background:#EBF2FF;width:36px;height:36px;font-size:16px;">👨</div>
+                    <div>
+                      <div class="setting-label">아들 민수</div>
+                      <div class="setting-sub">주 보호자 · 알림 받는 중</div>
+                    </div>
+                  </div>
+                  <span style="color:var(--text-hint);">›</span>
+                </div>
+                <div class="setting-row" style="cursor:pointer;">
+                  <div style="color:var(--primary);font-size:14px;font-weight:700;">+ 보호자 추가하기</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div style="font-size:13px;font-weight:700;color:var(--text-sub);margin-bottom:8px;">AI 안심 보호</div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">이상 송금 감지</div>
+                    <div class="setting-sub">비정상 패턴을 자동으로 차단해요</div>
+                  </div>
+                  <div class="toggle" onclick="this.classList.toggle('off')"></div>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">야간 송금 제한</div>
+                    <div class="setting-sub">밤 10시 ~ 오전 7시 제한</div>
+                  </div>
+                  <div class="toggle" onclick="this.classList.toggle('off')"></div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div><!-- /phone-screen -->
+      </div><!-- /phone-frame -->
+
+      <!-- TAB BUTTONS -->
+      <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:340px;">
+        <button class="tab-btn active" onclick="switchTab('s-home',this)">🏠 홈</button>
+        <button class="tab-btn" onclick="switchTab('s-onboard',this)">👋 온보딩</button>
+        <button class="tab-btn" onclick="switchTab('s-amount',this); goAmount('아들 민수','👨','#EBF2FF','최근: 3일 전')">💸 금액입력</button>
+        <button class="tab-btn" onclick="switchTab('s-confirm',this); prepConfirm()">✅ 재확인</button>
+        <button class="tab-btn" onclick="startAiWarn(this)">🚨 AI 위험감지</button>
+        <button class="tab-btn" onclick="switchTab('s-success',this)">🎉 송금완료</button>
+        <button class="tab-btn" onclick="switchTab('s-guardian',this)">👨‍👩‍👦 보호자알림</button>
+        <button class="tab-btn" onclick="switchTab('s-help',this)">📞 도움말</button>
+        <button class="tab-btn" onclick="switchTab('s-settings',this)">⚙️ 설정</button>
+      </div>
+    </div><!-- /phone-wrap -->
+
+
+    <!-- ════════════════════════════════
+         RIGHT PANEL
+    ════════════════════════════════ -->
+    <div class="right-panel">
+
+      <!-- FLOW -->
+      <div class="panel-card">
+        <div class="panel-title">📱 화면 흐름 (User Journey)</div>
+        <div class="flow-step">
+          <div class="flow-num" style="background:var(--primary-light);color:var(--primary);">1</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;">홈 화면</div>
+            <div style="font-size:12px;color:var(--text-sub);">잔액 확인 · 가족 카드 선택</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num" style="background:var(--primary-light);color:var(--primary);">2</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;">금액 입력</div>
+            <div style="font-size:12px;color:var(--text-sub);">큰 숫자 키패드 · 빠른 금액 버튼</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num" style="background:var(--primary-light);color:var(--primary);">3</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;">재확인 화면</div>
+            <div style="font-size:12px;color:var(--text-sub);">AI 점검 결과 표시 · 지문 인증</div>
+          </div>
+        </div>
+        <div class="flow-step" style="background:var(--danger-light);border-radius:var(--radius-xs);padding:10px 10px;">
+          <div class="flow-num" style="background:var(--danger-light);color:var(--danger);font-size:16px;">!</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--danger);">AI 위험 감지 (분기)</div>
+            <div style="font-size:12px;color:#7A1515;">위험 신호 → 카운트다운 → 보호자 알림</div>
+          </div>
+        </div>
+        <div class="flow-step" style="border:none;">
+          <div class="flow-num" style="background:var(--safe-light);color:var(--safe);">✓</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--safe);">송금 완료</div>
+            <div style="font-size:12px;color:var(--text-sub);">안심 확인 메시지 · 잔액 표시</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI LEVELS -->
+      <div class="panel-card">
+        <div class="panel-title">🤖 AI 안심 레이어 — 3단계 개입</div>
+        <div class="risk-level" style="background:var(--safe-light);">
+          <div class="risk-name" style="color:var(--safe);">🟢 낮음 — 한 번 더 확인</div>
+          <div class="risk-desc" style="color:#006B40;">트리거: 평소보다 큰 금액<br>개입: "정말 보내시겠어요?" 확인 팝업</div>
+        </div>
+        <div class="risk-level" style="background:var(--warn-light);">
+          <div class="risk-name" style="color:var(--warn);">🟡 중간 — 10초 지연 송금</div>
+          <div class="risk-desc" style="color:#7A4000;">트리거: 새 계좌 or 야간 이체 시도<br>개입: 10초 카운트다운 + 음성 안내</div>
+        </div>
+        <div class="risk-level" style="background:var(--danger-light);">
+          <div class="risk-name" style="color:var(--danger);">🔴 높음 — 즉시 차단</div>
+          <div class="risk-desc" style="color:#7A1515;">트리거: 새 계좌 + 큰 금액 + 야간 복합<br>개입: 송금 즉시 차단 + 보호자 실시간 알림</div>
+        </div>
+      </div>
+
+      <!-- AI DATA -->
+      <div class="panel-card">
+        <div class="panel-title">📊 AI가 분석하는 데이터</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F2F4F6;">
+            <span style="font-size:18px;width:28px;text-align:center;">💳</span>
+            <div><div style="font-size:13px;font-weight:700;">거래 패턴</div><div style="font-size:12px;color:var(--text-sub);">평소 송금액, 빈도, 요일, 시간대</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F2F4F6;">
+            <span style="font-size:18px;width:28px;text-align:center;">📲</span>
+            <div><div style="font-size:13px;font-weight:700;">수취인 신뢰도</div><div style="font-size:12px;color:var(--text-sub);">등록 가족 여부, 과거 거래 이력</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F2F4F6;">
+            <span style="font-size:18px;width:28px;text-align:center;">🕐</span>
+            <div><div style="font-size:13px;font-weight:700;">시간·상황 이상 여부</div><div style="font-size:12px;color:var(--text-sub);">야간, 연속 반복, 짧은 간격 이체</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:8px 0;">
+            <span style="font-size:18px;width:28px;text-align:center;">✋</span>
+            <div><div style="font-size:13px;font-weight:700;">터치 행동 패턴</div><div style="font-size:12px;color:var(--text-sub);">평소와 다른 조작 속도, 실수 빈도</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STYLE GUIDE -->
+      <div class="panel-card">
+        <div class="panel-title">🎨 UI 스타일 가이드</div>
+        <div class="color-row">
+          <div class="color-dot" style="background:#0064FF;"></div>
+          <div class="color-info"><span class="color-name">Primary </span><span class="color-desc">#0064FF · 핵심 동작·버튼</span></div>
+        </div>
+        <div class="color-row">
+          <div class="color-dot" style="background:#00C073;"></div>
+          <div class="color-info"><span class="color-name">Safe </span><span class="color-desc">#00C073 · 완료·안전</span></div>
+        </div>
+        <div class="color-row">
+          <div class="color-dot" style="background:#FF6B00;"></div>
+          <div class="color-info"><span class="color-name">Warning </span><span class="color-desc">#FF6B00 · 주의 경고</span></div>
+        </div>
+        <div class="color-row">
+          <div class="color-dot" style="background:#FF3B30;"></div>
+          <div class="color-info"><span class="color-name">Danger </span><span class="color-desc">#FF3B30 · 위험 차단</span></div>
+        </div>
+        <div class="color-row">
+          <div class="color-dot" style="background:#F2F4F6;border:1px solid #ddd;"></div>
+          <div class="color-info"><span class="color-name">Background </span><span class="color-desc">#F2F4F6 · 전체 배경</span></div>
+        </div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid #F2F4F6;font-size:12px;color:var(--text-sub);line-height:1.8;">
+          📐 border-radius: 22px 이상<br>
+          🌫 shadow: 0 4px 24px rgba(0,0,0,0.07)<br>
+          🔤 font: Noto Sans KR (400 / 700 / 900)<br>
+          👆 최소 버튼 높이: 54px (고령층 터치)<br>
+          🔤 본문 최소 글씨: 14px
+        </div>
+      </div>
+
+      <!-- PERSONAS -->
+      <div class="panel-card">
+        <div class="panel-title">👤 주요 페르소나</div>
+        <div class="card-sm" style="margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <div class="avatar" style="background:#FFF8EB;width:44px;height:44px;font-size:20px;">👵</div>
+            <div>
+              <div style="font-size:14px;font-weight:900;">이순희 (73세)</div>
+              <div style="font-size:12px;color:var(--text-sub);">전업주부 · 스마트폰 초보</div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--text-sub);line-height:1.7;">
+            주 1회 아들·딸에게 5~10만원 송금.<br>
+            작은 글씨를 잘 못 읽고, 복잡한 메뉴에 두려움이 큼.<br>
+            보이스피싱 피해 경험이 있어 매우 조심스러워함.
+          </div>
+        </div>
+        <div class="card-sm">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <div class="avatar" style="background:#EBF2FF;width:44px;height:44px;font-size:20px;">👴</div>
+            <div>
+              <div style="font-size:14px;font-weight:900;">김영철 (68세)</div>
+              <div style="font-size:12px;color:var(--text-sub);">은퇴 직장인 · 기초 스마트폰 사용</div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--text-sub);line-height:1.7;">
+            배우자·손자·손녀에게 월 2~3회 소액 용돈 송금.<br>
+            은행 앱 용어가 어렵고, 잘못 누를까봐 항상 불안.<br>
+            '내가 잘 하고 있는 건지' 확인 받고 싶어함.
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /right-panel -->
+  </div><!-- /layout -->
+
+
+  <script>
+    var curAmount = 0;
+    var selName = '아들 민수';
+    var selAvatar = '👨';
+    var selBg = '#EBF2FF';
+    var warnTimer = null;
+
+    function show(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      var labels = {
+        's-home':     '홈 화면',
+        's-onboard':  '온보딩',
+        's-amount':   '금액 입력',
+        's-confirm':  '재확인 화면',
+        's-ai-warn':  'AI 위험 감지',
+        's-guardian': '보호자 알림',
+        's-success':  '송금 완료 🎉',
+        's-help':     '도움말 / 고객센터',
+        's-settings': '설정'
+      };
+      document.getElementById('screen-label').textContent = labels[id] || id;
+      if (warnTimer && id !== 's-ai-warn') { clearInterval(warnTimer); warnTimer = null; }
+    }
+
+    function switchTab(id, btn) {
+      show(id);
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function goAmount(name, avatar, bg, last) {
+      selName = name; selAvatar = avatar; selBg = bg;
+      var el = document.getElementById('sel-avatar');
+      if (el) { el.textContent = avatar; el.style.background = bg; }
+      var nm = document.getElementById('sel-name');
+      if (nm) nm.textContent = name;
+      var lt = document.getElementById('sel-last');
+      if (lt) lt.textContent = last || '';
+    }
+
+    function digit(d) {
+      var s = curAmount.toString() + d;
+      curAmount = Math.min(parseInt(s, 10), 9999999);
+      refreshAmount();
+    }
+    function delDigit() {
+      var s = curAmount.toString();
+      curAmount = s.length <= 1 ? 0 : parseInt(s.slice(0, -1), 10);
+      refreshAmount();
+    }
+    function addAmt(v) { curAmount = Math.min(curAmount + v, 9999999); refreshAmount(); }
+    function refreshAmount() {
+      var el = document.getElementById('amount-display');
+      if (el) el.textContent = curAmount.toLocaleString('ko-KR');
+    }
+
+    function prepConfirm() {
+      if (curAmount === 0) curAmount = 50000;
+      var amt = curAmount;
+      var fmtAmt = amt.toLocaleString('ko-KR') + '원';
+      var cv = document.getElementById('confirm-avatar');
+      if (cv) { cv.textContent = selAvatar; cv.style.background = selBg; }
+      var cn = document.getElementById('confirm-name-val');
+      if (cn) cn.textContent = selName;
+      var ca = document.getElementById('confirm-amt-val');
+      if (ca) ca.textContent = fmtAmt;
+      var cb = document.getElementById('confirm-amount-big');
+      if (cb) cb.innerHTML = amt.toLocaleString('ko-KR') + '<span style="font-size:18px;font-weight:700;">원</span>';
+      var cl = document.getElementById('confirm-to-label');
+      if (cl) cl.textContent = selName + '께 보낼 금액';
+      var mw = document.getElementById('mild-warn');
+      var badge = document.getElementById('ai-badge');
+      if (amt > 100000) {
+        if (mw) mw.style.display = 'block';
+        if (badge) { badge.className = 'badge badge-warn'; badge.textContent = '⚠️ 주의'; }
+      } else {
+        if (mw) mw.style.display = 'none';
+        if (badge) { badge.className = 'badge badge-safe'; badge.textContent = '✓ 안전해요'; }
+      }
+    }
+
+    function goConfirm() {
+      if (curAmount === 0) curAmount = 50000;
+      prepConfirm();
+      show('s-confirm');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    }
+
+    function doSend() {
+      var amt = curAmount || 50000;
+      var remain = 3241500 - amt;
+      var sa = document.getElementById('success-amount');
+      if (sa) sa.innerHTML = amt.toLocaleString('ko-KR') + '<span style="font-size:18px;">원</span>';
+      var st = document.getElementById('success-to-name');
+      if (st) st.textContent = selName + ' 님께';
+      var rb = document.getElementById('remain-bal');
+      if (rb) rb.textContent = remain.toLocaleString('ko-KR') + '원';
+      var st2 = document.getElementById('success-sub-text');
+      if (st2) st2.textContent = selName + '께 잘 전달됐어요';
+      show('s-success');
+      curAmount = 0; refreshAmount();
+    }
+
+    function startAiWarn(btn) {
+      switchTab('s-ai-warn', btn);
+      var count = 10;
+      var el = document.getElementById('warn-countdown');
+      if (el) el.textContent = count;
+      if (warnTimer) clearInterval(warnTimer);
+      warnTimer = setInterval(function() {
+        count--;
+        if (el) el.textContent = count;
+        if (count <= 0) { clearInterval(warnTimer); warnTimer = null; goGuardian(); }
+      }, 1000);
+    }
+
+    function goGuardian() {
+      if (warnTimer) { clearInterval(warnTimer); warnTimer = null; }
+      show('s-guardian');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    }
+  </script>
+</body>
+</html>
